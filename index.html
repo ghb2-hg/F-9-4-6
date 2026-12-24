@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Розв’язування задач — Відбивання світла | Фізика 9 клас НУШ</title>
+  <style>
+    :root {
+      --bg-deep: #0b1120;
+      --bg-mid: #0f172a;
+      --surface: #131c31;
+      --surface-elev: #1b2742;
+      --surface-soft: #223052;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --border-light: #26344f;
+
+      /* Темно-синя/індиго та золотисто-бурштинова оптична палітра */
+      --amber: #f59e0b;
+      --amber-light: #fbbf24;
+      --amber-hover: #d97706;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --indigo: #6366f1;
+      --indigo-hover: #4f46e5;
+      --indigo-soft: rgba(99, 102, 241, 0.18);
+
+      --ok: #10b981;
+      --ok-soft: rgba(16, 185, 129, 0.16);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.16);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+
+      --radius: 16px;
+      --radius-sm: 12px;
+      --shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: radial-gradient(circle at top right, #1e1b4b 0%, #0f172a 48%, #0b1120 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding-bottom: 52px;
+    }
+
+    .hidden { display: none !important; }
+    .no-select {
+      user-select: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, background-color 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
+    .btn-amber { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; }
+    .btn-amber:hover { background: linear-gradient(135deg, #fbbf24, #f59e0b); }
+    .btn-indigo { background: var(--indigo); color: #fff; }
+    .btn-indigo:hover { background: var(--indigo-hover); }
+    .btn-ok { background: var(--ok); color: #06281e; }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { background: var(--surface-soft); }
+    .btn-soft-amber { background: var(--amber-soft); color: var(--amber-light); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .btn-soft-indigo { background: var(--indigo-soft); color: #a5b4fc; border: 1px solid rgba(99, 102, 241, 0.35); }
+
+    /* Pills & Badges */
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      color: var(--amber-light);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border-light);
+      background: var(--surface-elev);
+      color: var(--text);
+    }
+    .pill-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .pill-ok { background: var(--ok-soft); border-color: rgba(16, 185, 129, 0.4); color: #6ee7b7; }
+    .pill-warn { background: var(--warn-soft); border-color: rgba(245, 158, 11, 0.4); color: #fcd34d; }
+    .pill-danger { background: var(--danger-soft); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+    .pill-score { background: var(--amber-soft); border-color: rgba(245, 158, 11, 0.4); color: var(--amber-light); font-weight: 800; }
+
+    /* Layout */
+    .container { max-width: 1060px; margin: 16px auto 0; padding: 0 14px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #78350f 100%);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+    }
+    .hero h2 { font-size: 22px; font-weight: 800; margin: 8px 0; color: #fff; line-height: 1.25; }
+    .hero p { font-size: 14.5px; color: #e2e8f0; max-width: 780px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 17, 32, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-light);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    }
+    .topbar-inner { max-width: 1060px; margin: 0 auto; padding: 10px 14px; }
+    .topbar-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .brand-sub { font-size: 11px; color: var(--amber-light); font-weight: 700; }
+    .brand h1 { font-size: 16px; font-weight: 800; color: #fff; }
+    .metrics { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .progress-wrap { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+    .progress-track { flex: 1; height: 7px; border-radius: 999px; background: #1e293b; overflow: hidden; }
+    .progress-fill {
+      height: 100%;
+      width: 20%;
+      background: linear-gradient(90deg, var(--indigo), var(--amber), #fde047);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    .progress-text { font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+
+    /* Tabs */
+    .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 16px; }
+    .tab-btn {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab-btn .tab-meta { font-size: 10px; text-transform: uppercase; font-weight: 700; opacity: 0.85; }
+    .tab-btn .tab-title { font-size: 13px; font-weight: 700; color: var(--text); margin-top: 2px; }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #312e81, #b45309);
+      border-color: rgba(251, 191, 36, 0.5);
+      color: #fef3c7;
+      box-shadow: 0 8px 20px -6px rgba(245, 158, 11, 0.35);
+    }
+    .tab-btn.active .tab-title { color: #fff; }
+
+    .stage { display: none; animation: fadeIn 0.25s ease-out; }
+    .stage.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Segmented toggle for SVG simulator */
+    .seg-toggle {
+      display: inline-flex;
+      background: #0f172a;
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg-btn.active {
+      background: var(--amber);
+      color: #0f172a;
+    }
+
+    /* Forms */
+    label.field-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      font-family: inherit;
+      background: #0f172a;
+      color: #fff;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+    }
+    input[type="range"] { width: 100%; accent-color: var(--amber); cursor: pointer; }
+
+    /* Option list */
+    .option-list { display: grid; gap: 8px; margin-top: 10px; }
+    .option-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-light);
+      background: var(--surface-elev);
+      font-size: 14px;
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .option-item:hover { border-color: var(--amber); background: var(--surface-soft); }
+    .option-item input { margin-top: 3px; accent-color: var(--amber); flex-shrink: 0; }
+
+    /* Feedback */
+    .feedback {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      border: 1px solid transparent;
+    }
+    .fb-ok { background: var(--ok-soft); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); }
+    .fb-warn { background: var(--warn-soft); color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); }
+    .fb-err { background: var(--danger-soft); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
+
+    /* Tap-to-Place Matching */
+    .chip-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 52px;
+      padding: 10px;
+      border-radius: 12px;
+      background: #0f172a;
+      border: 1px dashed var(--border);
+      margin-bottom: 12px;
+    }
+    .match-chip {
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--surface-elev);
+      border: 2px solid var(--amber);
+      color: var(--amber-light);
+      font-size: 13px;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .match-chip.selected {
+      background: var(--amber);
+      color: #0f172a;
+      transform: scale(1.04);
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+    }
+    .match-slot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px dashed var(--border);
+      background: #0f172a;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .match-slot:hover { border-color: var(--amber); background: var(--surface-elev); }
+    .match-slot-target {
+      min-width: 170px;
+      min-height: 34px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--surface-elev);
+      border: 1px solid var(--border-light);
+      font-size: 12.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .match-slot-target.filled {
+      border-color: var(--amber);
+      color: var(--amber-light);
+      font-weight: 700;
+    }
+
+    /* Stat tiles */
+    .stat-tile {
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-elev);
+      border: 1px solid var(--border-light);
+      text-align: center;
+    }
+    .stat-tile .k { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .stat-tile .v { font-size: 16px; font-weight: 800; color: #fff; margin-top: 2px; }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border-light); text-align: left; }
+    th { font-size: 11px; text-transform: uppercase; color: var(--amber-light); background: #0f172a; }
+    td.num { text-align: right; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; }
+
+    /* Footer nav */
+    .step-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: 18px;
+      max-width: 580px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.6);
+      border: 1px solid var(--border);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-light);
+      background: #0f172a;
+    }
+    .modal-body { padding: 18px; }
+
+    /* Calculator */
+    .calc-screen {
+      background: #020617;
+      color: var(--amber-light);
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: right;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      border: 1px solid var(--border-light);
+      margin-bottom: 12px;
+    }
+    .calc-expr { font-size: 12px; color: var(--muted); min-height: 16px; }
+    .calc-val { font-size: 22px; font-weight: 800; word-break: break-all; }
+    .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      max-width: 92%;
+      text-align: center;
+    }
+
+    @media (max-width: 820px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .tabs { grid-template-columns: repeat(2, 1fr); }
+      .tabs .tab-btn:last-child { grid-column: span 2; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Спливаюче сповіщення (без alert) -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Модальне вікно: Anti-Cheat -->
+  <div id="acModal" class="modal-backdrop">
+    <div class="modal" style="max-width: 410px; text-align: center;">
+      <div class="modal-body">
+        <div style="font-size: 36px; margin-bottom: 8px;">⚠️</div>
+        <h3 style="font-size: 19px; font-weight: 800; margin-bottom: 6px; color: #fff;">Зафіксовано втрату фокусу!</h3>
+        <p style="font-size: 13.5px; color: var(--muted); margin-bottom: 12px;">
+          Ви перемкнули вкладку або згорнули вікно браузера. Цю подію внесено до протоколу академічної доброчесності.
+        </p>
+        <div class="pill pill-warn" style="width: 100%; justify-content: center; margin-bottom: 14px;">
+          Порушень фокусу: <strong id="acModalCount">1</strong>
+        </div>
+        <button class="btn btn-amber" style="width: 100%;" onclick="closeModal('acModal')">Повернутися до уроку</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальне вікно: Довідник -->
+  <div id="refModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <strong>📘 Довідник: формули для розв’язування задач</strong>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('refModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <table>
+          <thead>
+            <tr><th>Правило / Співвідношення</th><th class="num">Формула</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Закон відбивання світла</td><td class="num" style="color: var(--amber-light);">α = β</td></tr>
+            <tr><td>Кут між променем і дзеркалом</td><td class="num" style="color: #a5b4fc;">γ = 90° − α</td></tr>
+            <tr><td>Кут між падаючим і відбитим променями</td><td class="num" style="color: #6ee7b7;">φ = 2α</td></tr>
+            <tr><td>Поворот дзеркала на кут θ → поворот відбитого променя</td><td class="num" style="color: var(--amber-light);">Δβ = 2θ</td></tr>
+            <tr><td>Відстань між предметом і зображенням у плоскому дзеркалі</td><td class="num" style="color: #6ee7b7;">S = 2d</td></tr>
+            <tr><td>Швидкість зближення людини із зображенням</td><td class="num" style="color: #a5b4fc;">v<sub>збл</sub> = 2v</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальне вікно: Калькулятор -->
+  <div id="calcModal" class="modal-backdrop">
+    <div class="modal" style="max-width: 340px;">
+      <div class="modal-head">
+        <strong>🧮 Калькулятор</strong>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('calcModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="calc-screen">
+          <div id="calcExpr" class="calc-expr"></div>
+          <div id="calcVal" class="calc-val">0</div>
+        </div>
+        <div class="calc-grid">
+          <button class="btn btn-outline" style="color: #fca5a5;" onclick="cClear()">C</button>
+          <button class="btn btn-outline" onclick="cBack()">⌫</button>
+          <button class="btn btn-soft-amber" onclick="cSqrt()">√</button>
+          <button class="btn btn-soft-indigo" onclick="cOp('/')">÷</button>
+
+          <button class="btn btn-outline" onclick="cNum('7')">7</button>
+          <button class="btn btn-outline" onclick="cNum('8')">8</button>
+          <button class="btn btn-outline" onclick="cNum('9')">9</button>
+          <button class="btn btn-soft-indigo" onclick="cOp('*')">×</button>
+
+          <button class="btn btn-outline" onclick="cNum('4')">4</button>
+          <button class="btn btn-outline" onclick="cNum('5')">5</button>
+          <button class="btn btn-outline" onclick="cNum('6')">6</button>
+          <button class="btn btn-soft-indigo" onclick="cOp('-')">−</button>
+
+          <button class="btn btn-outline" onclick="cNum('1')">1</button>
+          <button class="btn btn-outline" onclick="cNum('2')">2</button>
+          <button class="btn btn-outline" onclick="cNum('3')">3</button>
+          <button class="btn btn-soft-indigo" onclick="cOp('+')">+</button>
+
+          <button class="btn btn-outline" onclick="cNum('0')">0</button>
+          <button class="btn btn-outline" onclick="cDot()">.</button>
+          <button class="btn btn-soft-amber" onclick="cPow8()" title="Помножити на 10⁸">×10⁸</button>
+          <button class="btn btn-ok" onclick="cEval()">=</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ЕКРАН РЕЄСТРАЦІЇ ==================== -->
+  <div id="screenRegister" class="container" style="max-width: 560px; margin-top: 34px;">
+    <div class="card" style="padding: 28px; border-color: rgba(251, 191, 36, 0.25);">
+      <div style="text-align: center; margin-bottom: 20px;">
+        <span class="badge">Фізика • 9 клас НУШ</span>
+        <h1 style="font-size: 22px; font-weight: 800; margin: 10px 0 4px; color: #fff;">
+          Розв’язування задач
+        </h1>
+        <p style="font-size: 13px; color: var(--muted);">Відбивання світла • Закони відбивання • Плоске дзеркало • 45 хв • 12 балів</p>
+      </div>
+
+      <div style="margin-bottom: 14px;">
+        <label class="field-label" for="regName">ПІБ учня / учениці *</label>
+        <input id="regName" type="text" placeholder="Наприклад: Бойко Анастасія" />
+      </div>
+      <div style="margin-bottom: 14px;">
+        <label class="field-label" for="regClass">Клас *</label>
+        <input id="regClass" type="text" list="classList" placeholder="Наприклад: 9-А" />
+        <datalist id="classList">
+          <option value="9-А"></option>
+          <option value="9-Б"></option>
+          <option value="9-В"></option>
+        </datalist>
+      </div>
+
+      <div class="pill" style="width: 100%; justify-content: space-between; margin-bottom: 16px;">
+        <span style="color: var(--muted); font-weight: 600;">Числовий seed сесії:</span>
+        <strong id="regSeed" class="pill-mono" style="color: var(--amber-light);">—</strong>
+      </div>
+
+      <div class="feedback" style="background: var(--indigo-soft); border-color: rgba(99, 102, 241, 0.35); color: #e0e7ff; margin: 0 0 18px; font-size: 12.5px;">
+        <strong>Контроль доброчесності:</strong> таймер <strong>45:00</strong> стартує автоматично. Перемикання вкладок/вікон фіксується, а копіювання, вставка та контекстне меню заблоковані.
+      </div>
+
+      <button class="btn btn-amber" style="width: 100%; padding: 13px;" onclick="startLesson()">
+        Розпочати урок →
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== ОСНОВНИЙ ДОДАТОК ==================== -->
+  <div id="lessonApp" class="hidden no-select">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-row">
+          <div class="brand">
+            <div class="brand-sub">Фізика • 9 клас НУШ (В. Г. Бар’яхтар, С. О. Довгий)</div>
+            <h1>Розв’язування задач • Відбивання світла</h1>
+          </div>
+          <div class="metrics">
+            <div class="pill">
+              <span>⏱</span>
+              <span id="timerDisplay" class="pill-mono">45:00</span>
+              <button id="timerBtn" class="btn btn-indigo btn-sm" onclick="toggleTimer()">Пауза</button>
+            </div>
+            <div id="integrityPill" class="pill pill-ok" title="Виходи з вкладки / спроби вставки">
+              <span>🛡</span>
+              <span id="integrityText">0 / 0</span>
+            </div>
+            <div class="pill pill-score">
+              <span>Бал: <strong id="headerScore">0</strong> / 12</span>
+            </div>
+            <button class="btn btn-soft-amber btn-sm" onclick="openModal('refModal')">📘 Довідник</button>
+            <button class="btn btn-soft-indigo btn-sm" onclick="openModal('calcModal')">🧮 Калькулятор</button>
+          </div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+          <span id="progressText" class="progress-text">Етап 1 із 5</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <nav class="tabs">
+        <button id="tab-1" class="tab-btn active" onclick="goToStage(1)">
+          <div class="tab-meta">Мотивація</div>
+          <div class="tab-title">1. Старт</div>
+        </button>
+        <button id="tab-2" class="tab-btn" onclick="goToStage(2)">
+          <div class="tab-meta">Алгоритм + SVG</div>
+          <div class="tab-title">2. Алгоритм і SVG</div>
+        </button>
+        <button id="tab-3" class="tab-btn" onclick="goToStage(3)">
+          <div class="tab-meta">до 4 б.</div>
+          <div class="tab-title">3. Практикум</div>
+        </button>
+        <button id="tab-4" class="tab-btn" onclick="goToStage(4)">
+          <div class="tab-meta">до 8 б.</div>
+          <div class="tab-title">4. Контроль</div>
+        </button>
+        <button id="tab-5" class="tab-btn" onclick="goToStage(5)">
+          <div class="tab-meta">Підсумок</div>
+          <div class="tab-title">5. Протокол</div>
+        </button>
+      </nav>
+
+      <!-- ==================== ЕТАП 1: МОТИВАЦІЯ ТА БЛІЦ ==================== -->
+      <section id="stage-1" class="stage active">
+        <div class="card hero">
+          <span class="badge">Етап 1 • Мотивація та бліц</span>
+          <h2>Якщо повернути плоске дзеркало на 10°, на скільки повернеться відбитий промінь?</h2>
+          <p>
+            Під час повороту дзеркала повертається і перпендикуляр (нормаль) у точці падіння! Через це одночасно змінюються і кут падіння, і кут відбивання. На цьому уроці ми навчимося безпомилково розв’язувати задачі на кути відбивання, поворот дзеркала та плоске дзеркало.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="font-size: 16px; font-weight: 800;">Бліц 1 (без оцінки)</h3>
+            <p style="font-size: 14px; color: var(--muted); margin-top: 4px;">
+              Світловий промінь нерухомий, а плоске дзеркало повернули на кут <strong>θ = 12°</strong>. На який кут повернеться відбитий промінь?
+            </p>
+            <div class="option-list">
+              <label class="option-item"><input type="radio" name="b1" onclick="showBlitz(1, false)" /><span>На 12°.</span></label>
+              <label class="option-item"><input type="radio" name="b1" onclick="showBlitz(1, true)" /><span>На 24° (у 2 рази більший кут: Δβ = 2θ).</span></label>
+            </div>
+            <div id="blitzFb1" class="feedback hidden"></div>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size: 16px; font-weight: 800;">Бліц 2 (без оцінки)</h3>
+            <p style="font-size: 14px; color: var(--muted); margin-top: 4px;">
+              Людина йде до плоского дзеркала зі швидкістю <strong>v = 1,2 м/с</strong>. З якою швидкістю вона наближається до свого зображення?
+            </p>
+            <div class="option-list">
+              <label class="option-item"><input type="radio" name="b2" onclick="showBlitz(2, true)" /><span>2,4 м/с (v<sub>збл</sub> = 2v).</span></label>
+              <label class="option-item"><input type="radio" name="b2" onclick="showBlitz(2, false)" /><span>1,2 м/с.</span></label>
+            </div>
+            <div id="blitzFb2" class="feedback hidden"></div>
+          </div>
+        </div>
+
+        <div class="step-footer">
+          <div></div>
+          <button class="btn btn-amber" onclick="goToStage(2)">Перейти до алгоритму і SVG-симулятора →</button>
+        </div>
+      </section>
+
+      <!-- ==================== ЕТАП 2: РОЗБІР АЛГОРИТМУ + SVG-СИМУЛЯТОР ==================== -->
+      <section id="stage-2" class="stage">
+        <div class="grid-3">
+          <div class="card" style="border-top: 4px solid var(--amber);">
+            <h3 style="font-size: 15px; font-weight: 800;">Крок 1. Кути відбивання</h3>
+            <p style="font-size: 13px; color: var(--muted); margin-top: 6px;">
+              Завжди перевіряйте, який кут дано:<br />
+              • від нормалі → це <strong>α</strong>;<br />
+              • від дзеркала → це <strong>γ</strong>, тоді <strong>α = 90° − γ</strong>;<br />
+              • між променями → <strong>φ = 2α</strong>.
+            </p>
+          </div>
+          <div class="card" style="border-top: 4px solid var(--indigo);">
+            <h3 style="font-size: 15px; font-weight: 800;">Крок 2. Поворот дзеркала</h3>
+            <p style="font-size: 13px; color: var(--muted); margin-top: 6px;">
+              За незмінного падаючого променя поворот дзеркала на кут <strong>θ</strong> повертає відбитий промінь у тому самому напрямку на кут <strong style="color: var(--amber-light);">Δβ = 2θ</strong>.
+            </p>
+          </div>
+          <div class="card" style="border-top: 4px solid var(--ok);">
+            <h3 style="font-size: 15px; font-weight: 800;">Крок 3. Відстань і швидкість</h3>
+            <p style="font-size: 13px; color: var(--muted); margin-top: 6px;">
+              Відстань між предметом і зображенням: <strong style="color: #6ee7b7;">S = 2d</strong>.<br />
+              Швидкість зближення із зображенням: <strong>v<sub>збл</sub> = 2v</strong>.
+            </p>
+          </div>
+        </div>
+
+        <!-- Інтерактивний SVG-симулятор із двома режимами -->
+        <div class="card">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
+            <div>
+              <span class="badge">Інтерактивне SVG-креслення</span>
+              <h3 style="font-size: 18px; font-weight: 800; margin-top: 4px;">Поворот плоского дзеркала та відстань до зображення</h3>
+            </div>
+            <div class="seg-toggle">
+              <button id="simTabRot" class="seg-btn active" onclick="setSimTab('rot')">Поворот дзеркала (θ → 2θ)</button>
+              <button id="simTabDist" class="seg-btn" onclick="setSimTab('dist')">Відстань (d → 2d)</button>
+            </div>
+          </div>
+
+          <!-- Режим 1: Поворот дзеркала -->
+          <div id="simPanelRot">
+            <div style="margin-bottom: 10px; max-width: 340px;">
+              <div style="display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700;">
+                <span>Кут повороту дзеркала (θ):</span>
+                <span id="valTheta" style="color: var(--amber-light); font-family: monospace;">12°</span>
+              </div>
+              <input id="slTheta" type="range" min="0" max="30" step="1" value="12" oninput="updateRotSim()" />
+            </div>
+            <div style="background: #020617; border-radius: 14px; border: 1px solid var(--border-light); overflow: hidden; margin-bottom: 12px;">
+              <svg id="rotSvg" viewBox="0 0 640 250" style="width: 100%; height: auto; display: block;"></svg>
+            </div>
+            <div class="grid-3">
+              <div class="stat-tile"><div class="k">Поворот дзеркала (θ)</div><div id="outTheta" class="v pill-mono" style="color: var(--amber-light);">12°</div></div>
+              <div class="stat-tile"><div class="k">Поворот променя (Δβ = 2θ)</div><div id="outDeltaBeta" class="v pill-mono" style="color: #6ee7b7;">24°</div></div>
+              <div class="stat-tile"><div class="k">Відношення Δβ / θ</div><div class="v pill-mono" style="color: #a5b4fc;">2 : 1</div></div>
+            </div>
+          </div>
+
+          <!-- Режим 2: Відстань d -> 2d -->
+          <div id="simPanelDist" class="hidden">
+            <div style="margin-bottom: 10px; max-width: 340px;">
+              <div style="display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700;">
+                <span>Відстань предмета до дзеркала (d):</span>
+                <span id="valDist" style="color: var(--amber-light); font-family: monospace;">1.8 м</span>
+              </div>
+              <input id="slDist" type="range" min="0.5" max="4.0" step="0.1" value="1.8" oninput="updateDistSim()" />
+            </div>
+            <div style="background: #020617; border-radius: 14px; border: 1px solid var(--border-light); overflow: hidden; margin-bottom: 12px;">
+              <svg id="distSvg" viewBox="0 0 640 210" style="width: 100%; height: auto; display: block;"></svg>
+            </div>
+            <div class="grid-3">
+              <div class="stat-tile"><div class="k">Предмет ↔ дзеркало (d)</div><div id="outD" class="v pill-mono" style="color: #a5b4fc;">1.8 м</div></div>
+              <div class="stat-tile"><div class="k">Дзеркало ↔ зображення (f)</div><div id="outF" class="v pill-mono" style="color: #6ee7b7;">1.8 м</div></div>
+              <div class="stat-tile"><div class="k">Предмет ↔ зображення (S = 2d)</div><div id="outS" class="v pill-mono" style="color: var(--amber-light);">3.6 м</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-footer">
+          <button class="btn btn-outline" onclick="goToStage(1)">← Назад</button>
+          <button class="btn btn-amber" onclick="goToStage(3)">Перейти до практикуму →</button>
+        </div>
+      </section>
+
+      <!-- ==================== ЕТАП 3: ПРАКТИКУМ-ТРЕНАЖЕР (до 4 балів) ==================== -->
+      <section id="stage-3" class="stage">
+        <div class="card" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;">
+          <div>
+            <span class="badge">Етап 3 • до 4 балів</span>
+            <h2 style="font-size: 20px; font-weight: 800; margin-top: 2px;">Практикум-тренажер</h2>
+          </div>
+          <div class="pill pill-score">Бал практикуму: <strong id="pracScoreText">0</strong> / 4</div>
+        </div>
+
+        <!-- Завдання 3.1: Tap-to-Place відповідності (4 пари, 2 б.) -->
+        <div class="card">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
+            <div>
+              <h3 style="font-size: 16px; font-weight: 800;">Завдання 3.1. Відповідності «Ситуація / запитання ↔ формула» (2 бали)</h3>
+              <p style="font-size: 13px; color: var(--muted);">Торкніться фішки формули, а потім — відповідного рядка нижче.</p>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="resetMatch()">↻ Скинути</button>
+          </div>
+
+          <div id="matchPool" class="chip-pool"></div>
+          <div id="matchSlots" style="display: grid; gap: 8px;"></div>
+
+          <div style="margin-top: 12px; display: flex; justify-content: flex-end;">
+            <button id="checkMatchBtn" class="btn btn-amber btn-sm" onclick="checkMatch()">Перевірити відповідності</button>
+          </div>
+          <div id="matchFb" class="feedback hidden"></div>
+        </div>
+
+        <!-- Завдання 3.2: Тренувальна задача з підказкою алгоритму (2 б.) -->
+        <div class="card">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;">
+            <h3 style="font-size: 16px; font-weight: 800;">Завдання 3.2. Тренувальна задача з покроковою підказкою (2 бали)</h3>
+            <button class="btn btn-soft-indigo btn-sm" onclick="toggleHint()">💡 Показати / сховати алгоритм</button>
+          </div>
+          <p id="trainTaskText" style="font-size: 14px; color: var(--text); margin-bottom: 10px;"></p>
+          <div id="trainHintBox" class="feedback hidden" style="background: var(--indigo-soft); border-color: rgba(99, 102, 241, 0.35); color: #e0e7ff; margin: 0 0 12px;"></div>
+
+          <div class="grid-3" style="align-items: end;">
+            <div>
+              <label class="field-label">1. Формула</label>
+              <select id="trainFormula"></select>
+            </div>
+            <div>
+              <label id="trainUnitLabel" class="field-label">2. Відповідь (±3%)</label>
+              <input id="trainAnswer" type="number" step="any" placeholder="Введіть число" />
+            </div>
+            <div>
+              <button id="checkTrainBtn" class="btn btn-ok" style="width: 100%;" onclick="checkTrain()">Перевірити задачу</button>
+            </div>
+          </div>
+          <div id="trainFb" class="feedback hidden"></div>
+        </div>
+
+        <div class="step-footer">
+          <button class="btn btn-outline" onclick="goToStage(2)">← Назад</button>
+          <button class="btn btn-amber" onclick="goToStage(4)">Перейти до контролю →</button>
+        </div>
+      </section>
+
+      <!-- ==================== ЕТАП 4: ПІДСУМКОВИЙ КОНТРОЛЬ (до 8 балів) ==================== -->
+      <section id="stage-4" class="stage">
+        <div class="card" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;">
+          <div>
+            <span class="badge" style="background: var(--warn-soft); color: #fcd34d;">Етап 4 • Анти-списывання</span>
+            <h2 style="font-size: 20px; font-weight: 800; margin-top: 2px;">Підсумковий контроль (до 8 балів)</h2>
+            <p style="font-size: 13px; color: var(--muted);">2 тестові запитання (по 1 б.) + 3 параметризовані задачі з обов’язковим вибором формули (по 2 б., допуск ±3%).</p>
+          </div>
+          <div class="pill pill-score">Бал контролю: <strong id="examScoreText">0</strong> / 8</div>
+        </div>
+
+        <div id="examTestsContainer"></div>
+        <div id="examTasksContainer"></div>
+
+        <div class="step-footer">
+          <button class="btn btn-outline" onclick="goToStage(3)">← Назад</button>
+          <button id="finishExamBtn" class="btn btn-ok" onclick="finishExam()">Завершити й оцінити контроль</button>
+        </div>
+      </section>
+
+      <!-- ==================== ЕТАП 5: РЕФЛЕКСІЯ ТА ПРОТОКОЛ (12 балів) ==================== -->
+      <section id="stage-5" class="stage">
+        <div class="card">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px;">
+            <div>
+              <span class="badge" style="background: var(--ok-soft); color: #6ee7b7;">Етап 5 • Рефлексія та протокол</span>
+              <h2 style="font-size: 22px; font-weight: 800; margin-top: 4px; color: #fff;">Фінальна картка результатів</h2>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+              <button class="btn btn-amber btn-sm" onclick="copyProtocol()">📋 Копіювати протокол</button>
+              <button class="btn btn-outline btn-sm" onclick="resetWithNewSeed()">↻ Новий варіант (новий seed)</button>
+            </div>
+          </div>
+
+          <div class="grid-4" style="margin-bottom: 12px;">
+            <div class="stat-tile"><div class="k">ПІБ / Клас</div><div id="repStudent" class="v" style="font-size: 14px;">—</div></div>
+            <div class="stat-tile"><div class="k">ID / seed сесії</div><div id="repSeed" class="v pill-mono" style="font-size: 14px; color: var(--amber-light);">—</div></div>
+            <div class="stat-tile"><div class="k">Витрачений час</div><div id="repTime" class="v" style="font-size: 15px;">0 хв 0 с</div></div>
+            <div class="stat-tile" style="background: var(--ok-soft); border-color: rgba(16, 185, 129, 0.4);">
+              <div class="k" style="color: #6ee7b7;">Разом / 12</div>
+              <div id="repTotal" class="v" style="color: #6ee7b7;">0 / 12</div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom: 14px;">
+            <div id="repIntegrityBox" class="feedback fb-ok" style="margin-top: 0;">
+              <strong>Доброчесність:</strong> виходів = <span id="repFocus">0</span>, спроб вставки = <span id="repClip">0</span>
+            </div>
+            <div class="feedback" style="margin-top: 0; background: var(--surface-elev); border-color: var(--border-light);">
+              <strong>Розбивка:</strong> Практикум <span id="repPrac">0</span>/4 + Контроль <span id="repExam">0</span>/8 •
+              Рівень НУШ: <strong id="repLevel" style="color: var(--amber-light);">Початковий</strong>
+            </div>
+          </div>
+
+          <div style="padding-top: 14px; border-top: 1px solid var(--border-light);">
+            <h3 style="font-size: 14px; font-weight: 800; margin-bottom: 8px;">Чек-лист самооцінки учня</h3>
+            <div class="option-list">
+              <label class="option-item"><input type="checkbox" /><span>Я вмію знаходити кут падіння, кут відбивання та кут між падаючим і відбитим променями.</span></label>
+              <label class="option-item"><input type="checkbox" /><span>Я розумію правило повороту плоского дзеркала (θ → 2θ).</span></label>
+              <label class="option-item"><input type="checkbox" /><span>Я вмію обчислювати відстань між предметом і його зображенням (S = 2d) та швидкість зближення (v<sub>збл</sub> = 2v).</span></label>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // ==================== СТАН І ДЕТЕРМІНОВАНИЙ RNG ====================
+    const TOTAL_SEC = 45 * 60;
+    let remainingSec = TOTAL_SEC;
+    let timerId = null;
+    let timerRunning = false;
+
+    let studentName = '';
+    let studentClass = '';
+    let seed = genSeed();
+    let rng = makeRng(seed);
+
+    let focusViolations = 0;
+    let clipViolations = 0;
+    let lastFocusTs = 0;
+
+    let scores = { match: 0, train: 0, exam: 0 };
+    let matchChecked = false;
+    let trainChecked = false;
+    let examFinished = false;
+
+    function genSeed() { return String(Math.floor(100000 + Math.random() * 900000)); }
+    function makeRng(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return function () {
+        h += 0x6D2B79F5;
+        let t = Math.imul(h ^ (h >>> 15), 1 | h);
+        t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function showToast(msg, kind = 'info') {
+      const el = document.getElementById('toast');
+      const map = {
+        info: 'background:#1e1b4b;color:#e0e7ff;border:1px solid #6366f1;',
+        ok: 'background:#064e3b;color:#6ee7b7;border:1px solid #10b981;',
+        warn: 'background:#451a03;color:#fcd34d;border:1px solid #f59e0b;',
+        err: 'background:#450a0a;color:#fca5a5;border:1px solid #ef4444;'
+      };
+      el.style.cssText = map[kind] || map.info;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    // ==================== ANTI-CHEAT ====================
+    function updateIntegrityUI() {
+      document.getElementById('integrityText').textContent = `${focusViolations} / ${clipViolations}`;
+      const pill = document.getElementById('integrityPill');
+      if (focusViolations === 0 && clipViolations === 0) pill.className = 'pill pill-ok';
+      else if (focusViolations <= 1 && clipViolations <= 1) pill.className = 'pill pill-warn';
+      else pill.className = 'pill pill-danger';
+    }
+    function recordFocusViolation() {
+      if (document.getElementById('lessonApp').classList.contains('hidden') || examFinished) return;
+      const now = Date.now();
+      if (now - lastFocusTs < 1200) return;
+      lastFocusTs = now;
+      focusViolations++;
+      updateIntegrityUI();
+      document.getElementById('acModalCount').textContent = focusViolations;
+      openModal('acModal');
+      updateProtocol();
+    }
+    document.addEventListener('visibilitychange', () => { if (document.hidden) recordFocusViolation(); });
+    window.addEventListener('blur', () => recordFocusViolation());
+
+    function attachAntiCopy() {
+      const app = document.getElementById('lessonApp');
+      ['copy', 'cut', 'paste', 'contextmenu'].forEach(evt => {
+        app.addEventListener(evt, e => {
+          e.preventDefault();
+          if (!app.classList.contains('hidden') && !examFinished) {
+            clipViolations++;
+            updateIntegrityUI();
+            showToast('Копіювання, вставка та контекстне меню заблоковані.', 'warn');
+            updateProtocol();
+          }
+        });
+      });
+    }
+
+    // ==================== РЕЄСТРАЦІЯ ТА ТАЙМЕР ====================
+    function fmtTime(s) {
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+    function startLesson() {
+      const n = document.getElementById('regName').value.trim();
+      const c = document.getElementById('regClass').value.trim();
+      if (!n || !c) { showToast('Введіть ПІБ та клас.', 'warn'); return; }
+      studentName = n; studentClass = c;
+      document.getElementById('screenRegister').classList.add('hidden');
+      document.getElementById('lessonApp').classList.remove('hidden');
+      startTimerLoop();
+      updateProtocol();
+    }
+    function startTimerLoop() {
+      if (timerRunning) return;
+      timerRunning = true;
+      document.getElementById('timerBtn').textContent = 'Пауза';
+      timerId = setInterval(() => {
+        if (remainingSec > 0) {
+          remainingSec--;
+          document.getElementById('timerDisplay').textContent = fmtTime(remainingSec);
+        } else {
+          clearInterval(timerId); timerRunning = false;
+          document.getElementById('timerBtn').textContent = 'Кінець';
+          showToast('Час уроку (45:00) вичерпано!', 'warn');
+        }
+      }, 1000);
+    }
+    function toggleTimer() {
+      if (timerRunning) {
+        clearInterval(timerId); timerRunning = false;
+        document.getElementById('timerBtn').textContent = 'Старт';
+      } else startTimerLoop();
+    }
+    function goToStage(n) {
+      document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+      document.getElementById(`stage-${n}`).classList.add('active');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`tab-${n}`).classList.add('active');
+      document.getElementById('progressFill').style.width = `${n * 20}%`;
+      document.getElementById('progressText').textContent = `Етап ${n} із 5`;
+      if (n === 5) updateProtocol();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function showBlitz(id, ok) {
+      const fb = document.getElementById(`blitzFb${id}`);
+      fb.classList.remove('hidden', 'fb-ok', 'fb-warn');
+      fb.classList.add(ok ? 'fb-ok' : 'fb-warn');
+      fb.innerHTML = ok
+        ? '✅ <strong>Правильно!</strong>'
+        : '💡 Зверніть увагу на правило в «Довіднику» — кут відбитого променя змінюється вдвічі сильніше (2θ), а швидкість зближення дорівнює 2v.';
+    }
+
+    // ==================== ЕТАП 2: SVG-СИМУЛЯТОР ====================
+    function setSimTab(tab) {
+      document.getElementById('simTabRot').classList.toggle('active', tab === 'rot');
+      document.getElementById('simTabDist').classList.toggle('active', tab === 'dist');
+      document.getElementById('simPanelRot').classList.toggle('hidden', tab !== 'rot');
+      document.getElementById('simPanelDist').classList.toggle('hidden', tab !== 'dist');
+    }
+
+    function updateRotSim() {
+      const theta = parseInt(document.getElementById('slTheta').value, 10);
+      const dBeta = 2 * theta;
+      document.getElementById('valTheta').textContent = `${theta}°`;
+      document.getElementById('outTheta').textContent = `${theta}°`;
+      document.getElementById('outDeltaBeta').textContent = `${dBeta}°`;
+
+      const cx = 320, cy = 195, mLen = 175, rLen = 160;
+      const tRad = theta * Math.PI / 180;
+      // Повернуте дзеркало
+      const mx1 = cx - mLen * Math.cos(tRad), my1 = cy + mLen * Math.sin(tRad);
+      const mx2 = cx + mLen * Math.cos(tRad), my2 = cy - mLen * Math.sin(tRad);
+      // Падаючий промінь вертикально зверху (α0 = 0°)
+      const inX = cx, inY = 22;
+      // Нова нормаль
+      const nx = cx - 125 * Math.sin(tRad), ny = cy - 125 * Math.cos(tRad);
+      // Відбитий промінь під кутом 2θ від вертикалі
+      const bRad = dBeta * Math.PI / 180;
+      const ox = cx - rLen * Math.sin(bRad), oy = cy - rLen * Math.cos(bRad);
+
+      document.getElementById('rotSvg').innerHTML = `
+        <!-- Початкове дзеркало -->
+        <line x1="${cx - mLen}" y1="${cy}" x2="${cx + mLen}" y2="${cy}" stroke="#475569" stroke-width="2.5" stroke-dasharray="6 5"/>
+        <!-- Повернуте дзеркало -->
+        <line x1="${mx1}" y1="${my1}" x2="${mx2}" y2="${my2}" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
+        <!-- Нормаль -->
+        <line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="#6366f1" stroke-width="2" stroke-dasharray="5 4"/>
+        <!-- Падаючий промінь -->
+        <line x1="${inX}" y1="${inY}" x2="${cx}" y2="${cy}" stroke="#fbbf24" stroke-width="3.5"/>
+        <!-- Відбитий промінь -->
+        <line x1="${cx}" y1="${cy}" x2="${ox}" y2="${oy}" stroke="#10b981" stroke-width="3.5"/>
+        <circle cx="${cx}" cy="${cy}" r="5" fill="#fde047"/>
+        <text x="${cx + 12}" y="38" font-size="11.5" font-weight="700" fill="#fbbf24">Падаючий промінь</text>
+        <text x="${ox - 10}" y="${Math.max(24, oy - 8)}" font-size="11.5" font-weight="700" fill="#6ee7b7" text-anchor="end">Відбитий (Δβ = ${dBeta}°)</text>
+        <text x="${mx2 - 4}" y="${my2 + 22}" font-size="11" font-weight="700" fill="#cbd5e1" text-anchor="end">θ = ${theta}°</text>
+      `;
+    }
+
+    function updateDistSim() {
+      const d = parseFloat(document.getElementById('slDist').value);
+      const S = +(2 * d).toFixed(1);
+      document.getElementById('valDist').textContent = `${d.toFixed(1)} м`;
+      document.getElementById('outD').textContent = `${d.toFixed(1)} м`;
+      document.getElementById('outF').textContent = `${d.toFixed(1)} м`;
+      document.getElementById('outS').textContent = `${S} м`;
+
+      const mx = 320;
+      const px = d * 60; // масштаб
+      const xObj = mx - px;
+      const xImg = mx + px;
+
+      document.getElementById('distSvg').innerHTML = `
+        <line x1="20" y1="155" x2="620" y2="155" stroke="#334155" stroke-width="2"/>
+        <!-- Дзеркало -->
+        <line x1="${mx}" y1="22" x2="${mx}" y2="165" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+        <text x="${mx}" y="185" font-size="11.5" font-weight="700" fill="#94a3b8" text-anchor="middle">Плоске дзеркало</text>
+        <!-- Предмет -->
+        <line x1="${xObj}" y1="155" x2="${xObj}" y2="75" stroke="#fbbf24" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="${xObj}" cy="67" r="9" fill="#fbbf24"/>
+        <text x="${xObj}" y="50" font-size="11.5" font-weight="700" fill="#fbbf24" text-anchor="middle">Предмет</text>
+        <!-- Зображення -->
+        <line x1="${xImg}" y1="155" x2="${xImg}" y2="75" stroke="#10b981" stroke-width="6" stroke-linecap="round" stroke-dasharray="6 4"/>
+        <circle cx="${xImg}" cy="67" r="9" fill="none" stroke="#10b981" stroke-width="2.5" stroke-dasharray="4 3"/>
+        <text x="${xImg}" y="50" font-size="11.5" font-weight="700" fill="#6ee7b7" text-anchor="middle">Уявне зображення</text>
+        <!-- Стрілка S = 2d -->
+        <line x1="${xObj}" y1="196" x2="${xImg}" y2="196" stroke="#a5b4fc" stroke-width="2"/>
+        <text x="${mx}" y="191" font-size="12" font-weight="800" fill="#e0e7ff" text-anchor="middle">S = 2d = ${S} м</text>
+      `;
+    }
+
+    // ==================== ЕТАП 3: TAP-TO-PLACE ВІДПОВІДНОСТІ (2 б.) ====================
+    const MATCH_ITEMS = [
+      { id: 'gamma', left: 'Кут між променем і дзеркалом', right: 'γ = 90° − α' },
+      { id: 'phi', left: 'Кут між падаючим і відбитим променями', right: 'φ = 2α' },
+      { id: 'rot', left: 'Поворот відбитого променя при повороті дзеркала на θ', right: 'Δβ = 2θ' },
+      { id: 'speed', left: 'Швидкість зближення людини із зображенням', right: 'v_збл = 2v' }
+    ];
+    let selectedChipKey = null;
+    let matchAssign = {};
+
+    function resetMatch() {
+      if (matchChecked) return;
+      selectedChipKey = null; matchAssign = {};
+      renderMatch();
+    }
+    function renderMatch() {
+      const pool = document.getElementById('matchPool');
+      const slots = document.getElementById('matchSlots');
+      pool.innerHTML = ''; slots.innerHTML = '';
+      const placed = new Set(Object.values(matchAssign));
+
+      shuffle(MATCH_ITEMS).forEach(it => {
+        if (!placed.has(it.right)) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'match-chip' + (selectedChipKey === it.right ? ' selected' : '');
+          btn.textContent = it.right;
+          btn.onclick = () => {
+            if (matchChecked) return;
+            selectedChipKey = selectedChipKey === it.right ? null : it.right;
+            renderMatch();
+          };
+          pool.appendChild(btn);
+        }
+      });
+
+      MATCH_ITEMS.forEach(it => {
+        const assigned = matchAssign[it.id];
+        const row = document.createElement('div');
+        row.className = 'match-slot';
+        row.innerHTML = `
+          <span style="font-size:13.5px;font-weight:700;">${it.left}</span>
+          <span class="match-slot-target ${assigned ? 'filled' : ''}">${assigned || 'Торкніться сюди'}</span>
+        `;
+        row.onclick = () => {
+          if (matchChecked) return;
+          if (selectedChipKey) { matchAssign[it.id] = selectedChipKey; selectedChipKey = null; }
+          else if (assigned) delete matchAssign[it.id];
+          renderMatch();
+        };
+        slots.appendChild(row);
+      });
+    }
+    function checkMatch() {
+      if (matchChecked) return;
+      if (Object.keys(matchAssign).length < MATCH_ITEMS.length) {
+        showToast('Заповніть усі 4 пари відповідностей.', 'warn'); return;
+      }
+      let ok = 0;
+      MATCH_ITEMS.forEach(it => { if (matchAssign[it.id] === it.right) ok++; });
+      scores.match = ok * 0.5;
+      matchChecked = true;
+      document.getElementById('checkMatchBtn').disabled = true;
+      const fb = document.getElementById('matchFb');
+      fb.classList.remove('hidden', 'fb-ok', 'fb-warn');
+      fb.classList.add(ok === 4 ? 'fb-ok' : 'fb-warn');
+      fb.innerHTML = `Правильних пар: <strong>${ok} із 4</strong> (+${scores.match} б.).`;
+      updateScoresUI();
+    }
+
+    // ==================== ЕТАП 3: ТРЕНУВАЛЬНА ЗАДАЧА (2 б.) ====================
+    let trainTask = null;
+    function buildTrainTask() {
+      trainChecked = false; scores.train = 0;
+      document.getElementById('checkTrainBtn').disabled = false;
+      document.getElementById('trainFb').classList.add('hidden');
+      document.getElementById('trainHintBox').classList.add('hidden');
+
+      const v = +(0.8 + Math.floor(rng() * 6) * 0.2).toFixed(1); // 0.8..1.8 м/с
+      trainTask = {
+        text: `Хлопчик іде прямо до плоского дзеркала зі швидкістю <strong>v = ${v} м/с</strong>. З якою швидкістю він наближається до свого зображення (у <strong>м/с</strong>)?`,
+        hint: `1) Дано: v = ${v} м/с.<br/>2) Формула швидкості зближення: v_збл = 2v.<br/>3) Підстановка: v_збл = 2 · ${v}.`,
+        correctF: 'v_збл = 2v',
+        formulas: shuffle(['v_збл = 2v', 'v_збл = v', 'S = 2d']),
+        ans: 2 * v,
+        unit: 'м/с'
+      };
+      document.getElementById('trainTaskText').innerHTML = trainTask.text;
+      document.getElementById('trainHintBox').innerHTML = trainTask.hint;
+      document.getElementById('trainUnitLabel').textContent = `2. Відповідь (${trainTask.unit}, ±3%)`;
+      document.getElementById('trainAnswer').value = '';
+      document.getElementById('trainFormula').innerHTML = `<option value="">— Оберіть формулу —</option>` +
+        trainTask.formulas.map(f => `<option value="${f}">${f}</option>`).join('');
+    }
+    function toggleHint() {
+      document.getElementById('trainHintBox').classList.toggle('hidden');
+    }
+    function checkTrain() {
+      if (trainChecked) return;
+      const f = document.getElementById('trainFormula').value;
+      const val = parseFloat(document.getElementById('trainAnswer').value);
+      const fb = document.getElementById('trainFb');
+      fb.classList.remove('hidden', 'fb-ok', 'fb-warn', 'fb-err');
+      if (!f || isNaN(val)) {
+        fb.classList.add('fb-warn');
+        fb.textContent = 'Оберіть формулу та введіть число.';
+        return;
+      }
+      if (f === trainTask.correctF && Math.abs(val - trainTask.ans) <= Math.max(0.05, trainTask.ans * 0.03)) {
+        scores.train = 2;
+        trainChecked = true;
+        document.getElementById('checkTrainBtn').disabled = true;
+        fb.classList.add('fb-ok');
+        fb.innerHTML = `✅ <strong>Правильно! (+2 б.)</strong> Відповідь: ${trainTask.ans.toFixed(1)} ${trainTask.unit}.`;
+      } else {
+        fb.classList.add('fb-err');
+        fb.textContent = 'Невірно. Перевірте формулу та натисніть «Показати алгоритм».';
+      }
+      updateScoresUI();
+    }
+
+    // ==================== ЕТАП 4: КОНТРОЛЬ (8 б.) ====================
+    let examTests = [];
+    let examTasks = [];
+
+    function buildExam() {
+      examFinished = false; scores.exam = 0;
+      document.getElementById('finishExamBtn').disabled = false;
+      document.getElementById('finishExamBtn').textContent = 'Завершити й оцінити контроль';
+
+      examTests = [
+        {
+          id: 1,
+          q: 'Як зміниться кут між падаючим і відбитим променями, якщо кут падіння збільшити на 15°?',
+          opts: shuffle([
+            { t: 'Збільшиться на 30°', ok: true },
+            { t: 'Збільшиться на 15°', ok: false },
+            { t: 'Зменшиться на 15°', ok: false },
+            { t: 'Не зміниться', ok: false }
+          ])
+        },
+        {
+          id: 2,
+          q: 'Чому дорівнює кут між падаючим і відбитим променями, якщо промінь падає перпендикулярно до дзеркала?',
+          opts: shuffle([
+            { t: '0°', ok: true },
+            { t: '45°', ok: false },
+            { t: '90°', ok: false },
+            { t: '180°', ok: false }
+          ])
+        }
+      ];
+
+      const tc = document.getElementById('examTestsContainer');
+      tc.innerHTML = '';
+      examTests.forEach((t, i) => {
+        const html = t.opts.map(o => `<label class="option-item"><input type="radio" name="et-${t.id}" value="${o.ok ? '1' : '0'}" /><span>${o.t}</span></label>`).join('');
+        const div = document.createElement('div');
+        div.className = 'card';
+        div.innerHTML = `<p style="font-weight:700;font-size:14.5px;">${i + 1}. ${t.q} <span style="color:var(--muted);font-weight:500;">(1 б.)</span></p><div class="option-list">${html}</div>`;
+        tc.appendChild(div);
+      });
+
+      const phiSurf = [20, 25, 30, 35, 40, 50, 55][Math.floor(rng() * 7)];
+      const ans1 = 2 * (90 - phiSurf);
+
+      const theta = [8, 10, 12, 14, 15, 18, 20][Math.floor(rng() * 7)];
+      const ans2 = 2 * theta;
+
+      const d0 = +(1.5 + Math.floor(rng() * 6) * 0.2).toFixed(1);
+      const dMove = +(0.3 + Math.floor(rng() * 4) * 0.1).toFixed(1);
+      const ans3 = 2 * (d0 - dMove);
+
+      examTasks = [
+        {
+          id: '1',
+          title: 'Задача 1. Кути відбивання (2 бали)',
+          text: `Кут між падаючим променем і <strong>поверхнею дзеркала</strong> дорівнює <strong>${phiSurf}°</strong>. Знайдіть кут між падаючим і відбитим променями (у градусах).`,
+          correctF: 'φ = 2 · (90° − γ)',
+          formulas: shuffle(['φ = 2 · (90° − γ)', 'φ = 2 · γ', 'γ = 90° − α']),
+          ans: ans1,
+          unit: '°'
+        },
+        {
+          id: '2',
+          title: 'Задача 2. Поворот плоского дзеркала (2 бали)',
+          text: `За незмінного падаючого променя плоске дзеркало повернули на кут <strong>θ = ${theta}°</strong>. На який кут (у градусах) повернувся відбитий промінь?`,
+          correctF: 'Δβ = 2θ',
+          formulas: shuffle(['Δβ = 2θ', 'Δβ = θ', 'Δβ = θ / 2']),
+          ans: ans2,
+          unit: '°'
+        },
+        {
+          id: '3',
+          title: 'Задача 3. Відстань до зображення (2 бали)',
+          text: `Предмет стоїть на відстані <strong>${d0} м</strong> від плоского дзеркала. Його наблизити до дзеркала на <strong>${dMove} м</strong>. Якою стане відстань між <strong>предметом і його зображенням</strong> (у метрах)?`,
+          correctF: 'S = 2 · (d − Δd)',
+          formulas: shuffle(['S = 2 · (d − Δd)', 'S = d − Δd', 'S = 2 · d']),
+          ans: ans3,
+          unit: 'м'
+        }
+      ];
+
+      const ec = document.getElementById('examTasksContainer');
+      ec.innerHTML = '';
+      examTasks.forEach(t => {
+        const opts = t.formulas.map(f => `<option value="${f}">${f}</option>`).join('');
+        const div = document.createElement('div');
+        div.className = 'card';
+        div.innerHTML = `
+          <h3 style="font-size:15.5px;font-weight:800;margin-bottom:6px;color:var(--amber-light);">${t.title}</h3>
+          <p style="font-size:14px;color:var(--text);margin-bottom:12px;">${t.text}</p>
+          <div class="grid-2">
+            <div>
+              <label class="field-label">1. Обов’язково оберіть формулу</label>
+              <select id="ef-${t.id}"><option value="">— Оберіть —</option>${opts}</select>
+            </div>
+            <div>
+              <label class="field-label">2. Числова відповідь (${t.unit}, ±3%)</label>
+              <input id="ea-${t.id}" type="number" step="any" placeholder="Введіть число" />
+            </div>
+          </div>
+          <div id="efb-${t.id}" class="feedback hidden"></div>
+        `;
+        ec.appendChild(div);
+      });
+    }
+
+    function finishExam() {
+      if (examFinished) return;
+      let s = 0;
+      examTests.forEach(t => {
+        const ch = document.querySelector(`input[name="et-${t.id}"]:checked`);
+        if (ch && ch.value === '1') s += 1;
+      });
+      examTasks.forEach(t => {
+        const f = document.getElementById(`ef-${t.id}`).value;
+        const val = parseFloat(document.getElementById(`ea-${t.id}`).value);
+        const fb = document.getElementById(`efb-${t.id}`);
+        fb.classList.remove('hidden', 'fb-ok', 'fb-err');
+        if (f === t.correctF && !isNaN(val) && Math.abs(val - t.ans) <= Math.max(0.05, t.ans * 0.03)) {
+          s += 2;
+          fb.classList.add('fb-ok');
+          fb.textContent = '✅ Зараховано (+2 б.).';
+        } else {
+          fb.classList.add('fb-err');
+          fb.textContent = '❌ Не зараховано (перевірте вибір формули та обчислення).';
+        }
+      });
+      scores.exam = s;
+      examFinished = true;
+      document.querySelectorAll('#stage-4 input, #stage-4 select').forEach(el => el.disabled = true);
+      const btn = document.getElementById('finishExamBtn');
+      btn.disabled = true;
+      btn.textContent = 'Контроль оцінено';
+      updateScoresUI();
+      showToast(`Контроль завершено! Отримано ${s} / 8 б.`, 'ok');
+      goToStage(5);
+    }
+
+    // ==================== ПРОТОКОЛ ====================
+    function getLevel(total) {
+      if (total >= 10) return 'Високий';
+      if (total >= 7) return 'Достатній';
+      if (total >= 4) return 'Середній';
+      return 'Початковий';
+    }
+    function updateScoresUI() {
+      const prac = Math.round((scores.match + scores.train) * 2) / 2;
+      const total = Math.min(12, Math.round(prac + scores.exam));
+      document.getElementById('pracScoreText').textContent = prac;
+      document.getElementById('examScoreText').textContent = scores.exam;
+      document.getElementById('headerScore').textContent = total;
+      updateProtocol();
+    }
+    function updateProtocol() {
+      const prac = Math.round((scores.match + scores.train) * 2) / 2;
+      const total = Math.min(12, Math.round(prac + scores.exam));
+      const spent = TOTAL_SEC - remainingSec;
+
+      document.getElementById('regSeed').textContent = seed;
+      document.getElementById('repStudent').textContent = `${studentName || '—'} (${studentClass || '—'})`;
+      document.getElementById('repSeed').textContent = seed;
+      document.getElementById('repTime').textContent = `${Math.floor(spent / 60)} хв ${spent % 60} с`;
+      document.getElementById('repFocus').textContent = focusViolations;
+      document.getElementById('repClip').textContent = clipViolations;
+      document.getElementById('repPrac').textContent = prac;
+      document.getElementById('repExam').textContent = scores.exam;
+      document.getElementById('repTotal').textContent = `${total} / 12`;
+      document.getElementById('repLevel').textContent = getLevel(total);
+
+      const box = document.getElementById('repIntegrityBox');
+      box.classList.remove('fb-ok', 'fb-warn', 'fb-err');
+      if (focusViolations === 0 && clipViolations === 0) box.classList.add('fb-ok');
+      else if (focusViolations <= 1 && clipViolations <= 1) box.classList.add('fb-warn');
+      else box.classList.add('fb-err');
+    }
+    function copyProtocol() {
+      updateProtocol();
+      const text = [
+        'ПРОТОКОЛ УРОКУ З ФІЗИКИ (9 клас НУШ)',
+        'Тема: Розв’язування задач (Відбивання світла. Плоске дзеркало)',
+        `Учень / Клас: ${document.getElementById('repStudent').textContent}`,
+        `ID / seed сесії: ${seed}`,
+        `Витрачений час: ${document.getElementById('repTime').textContent}`,
+        `Доброчесність: виходів = ${focusViolations}, спроб copy/cut/paste = ${clipViolations}`,
+        `Бали: Практикум ${document.getElementById('repPrac').textContent}/4 + Контроль ${document.getElementById('repExam').textContent}/8 = ${document.getElementById('repTotal').textContent} (${document.getElementById('repLevel').textContent})`
+      ].join('\n');
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Протокол скопійовано в буфер обміну!', 'ok');
+    }
+    function resetWithNewSeed() {
+      seed = genSeed(); rng = makeRng(seed);
+      focusViolations = 0; clipViolations = 0; remainingSec = TOTAL_SEC;
+      scores = { match: 0, train: 0, exam: 0 };
+      matchChecked = false;
+      updateIntegrityUI();
+      document.getElementById('timerDisplay').textContent = fmtTime(TOTAL_SEC);
+      document.getElementById('checkMatchBtn').disabled = false;
+      document.getElementById('matchFb').classList.add('hidden');
+      resetMatch();
+      buildTrainTask();
+      buildExam();
+      updateScoresUI();
+      goToStage(1);
+      showToast(`Створено новий варіант (seed: ${seed})`, 'info');
+    }
+
+    // ==================== КАЛЬКУЛЯТОР ====================
+    let cCur = '0', cExp = '', cNew = false;
+    function cRender() {
+      document.getElementById('calcVal').textContent = cCur;
+      document.getElementById('calcExpr').textContent = cExp;
+    }
+    function cNum(d) {
+      if (cCur === '0' || cNew) { cCur = d; cNew = false; }
+      else cCur += d;
+      cRender();
+    }
+    function cDot() {
+      if (cNew) { cCur = '0.'; cNew = false; }
+      else if (!cCur.includes('.')) cCur += '.';
+      cRender();
+    }
+    function cPow8() {
+      const n = parseFloat(cCur);
+      if (!isNaN(n)) { cCur = String(n * 1e8); cNew = true; cRender(); }
+    }
+    function cSqrt() {
+      const n = parseFloat(cCur);
+      cCur = (!isNaN(n) && n >= 0) ? String(+Math.sqrt(n).toFixed(6)) : 'Помилка';
+      cNew = true; cRender();
+    }
+    function cOp(op) { cExp = `${cCur} ${op}`; cNew = true; cRender(); }
+    function cClear() { cCur = '0'; cExp = ''; cNew = false; cRender(); }
+    function cBack() { cCur = cCur.length > 1 ? cCur.slice(0, -1) : '0'; cRender(); }
+    function cEval() {
+      if (!cExp) return;
+      try {
+        const r = Function(`"use strict"; return (${cExp} ${cCur})`)();
+        cCur = Number.isFinite(r) ? String(+r.toFixed(6)) : 'Помилка';
+      } catch { cCur = 'Помилка'; }
+      cExp = ''; cNew = true; cRender();
+    }
+
+    // ==================== ІНІЦІАЛІЗАЦІЯ ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('regSeed').textContent = seed;
+      attachAntiCopy();
+      updateRotSim();
+      updateDistSim();
+      renderMatch();
+      buildTrainTask();
+      buildExam();
+      updateScoresUI();
+    });
+  </script>
+</body>
+</html>
